@@ -1,0 +1,1732 @@
+openapi: 3.0.1
+info:
+  title: TiendaApi | v1
+  version: 1.0.0
+servers:
+  - url: http://localhost:5267
+security:
+  - bearerAuth: []
+tags:
+  - name: Alerts
+  - name: Auth
+  - name: CashRegisters
+  - name: Categories
+  - name: CreditPayments
+  - name: Customers
+  - name: Products
+  - name: Purchases
+  - name: Reports
+  - name: Sales
+  - name: Stock
+  - name: Suppliers
+  - name: Users
+paths:
+  /api/alerts/unread:
+    get:
+      tags:
+        - Alerts
+      responses:
+        '200':
+          description: OK
+  /api/alerts:
+    get:
+      tags:
+        - Alerts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: type
+          in: query
+          schema:
+            type: string
+            default: null
+        - name: isRead
+          in: query
+          schema:
+            type: boolean
+            default: null
+      responses:
+        '200':
+          description: OK
+  /api/alerts/{id}/read:
+    patch:
+      tags:
+        - Alerts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/alerts/read-all:
+    patch:
+      tags:
+        - Alerts
+      responses:
+        '200':
+          description: OK
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginReq'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/LoginReq'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/LoginReq'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/auth/register:
+    post:
+      tags:
+        - Auth
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterReq'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/RegisterReq'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/RegisterReq'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/auth/refresh:
+    post:
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: OK
+  /api/auth/logout:
+    post:
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: OK
+  /api/auth/change-password:
+    post:
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/auth/me:
+    get:
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: OK
+  /api/cashregisters:
+    get:
+      tags:
+        - CashRegisters
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: userId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+        - name: isOpen
+          in: query
+          schema:
+            type: boolean
+            default: null
+      responses:
+        '200':
+          description: OK
+  /api/cashregisters/{id}:
+    get:
+      tags:
+        - CashRegisters
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/cashregisters/current:
+    get:
+      tags:
+        - CashRegisters
+      responses:
+        '200':
+          description: OK
+  /api/cashregisters/open:
+    post:
+      tags:
+        - CashRegisters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenCashRegisterRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/OpenCashRegisterRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/OpenCashRegisterRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/cashregisters/{id}/close:
+    patch:
+      tags:
+        - CashRegisters
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseCashRegisterRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CloseCashRegisterRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CloseCashRegisterRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/categories:
+    get:
+      tags:
+        - Categories
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: search
+          in: query
+          schema:
+            type: string
+            default: null
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+            default: null
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+        - Categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/categories/{id}:
+    get:
+      tags:
+        - Categories
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+    patch:
+      tags:
+        - Categories
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/categories/{id}/toggle-active:
+    patch:
+      tags:
+        - Categories
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/creditpayments:
+    post:
+      tags:
+        - CreditPayments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCreditPaymentRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreateCreditPaymentRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreateCreditPaymentRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CreditPaymentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditPaymentResponse'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CreditPaymentResponse'
+    get:
+      tags:
+        - CreditPayments
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: customerId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: cashRegisterId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PagedResultOfCreditPaymentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedResultOfCreditPaymentResponse'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/PagedResultOfCreditPaymentResponse'
+  /api/creditpayments/{id}/cancel:
+    patch:
+      tags:
+        - CreditPayments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelCreditPaymentRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CancelCreditPaymentRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CancelCreditPaymentRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/creditpayments/{id}:
+    get:
+      tags:
+        - CreditPayments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CreditPaymentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditPaymentResponse'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CreditPaymentResponse'
+  /api/customers:
+    get:
+      tags:
+        - Customers
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: search
+          in: query
+          schema:
+            type: string
+            default: null
+        - name: hasDebt
+          in: query
+          schema:
+            type: boolean
+            default: null
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+            default: null
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+        - Customers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/customers/with-debt:
+    get:
+      tags:
+        - Customers
+      responses:
+        '200':
+          description: OK
+  /api/customers/{id}:
+    get:
+      tags:
+        - Customers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+    put:
+      tags:
+        - Customers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/customers/{id}/toggle-active:
+    patch:
+      tags:
+        - Customers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/products:
+    get:
+      tags:
+        - Products
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: search
+          in: query
+          schema:
+            type: string
+            default: null
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: supplierId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+            default: null
+        - name: lowStock
+          in: query
+          schema:
+            type: boolean
+            default: null
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+        - Products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/products/low-stock:
+    get:
+      tags:
+        - Products
+      responses:
+        '200':
+          description: OK
+  /api/products/{id}:
+    get:
+      tags:
+        - Products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+    patch:
+      tags:
+        - Products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/products/{id}/toggle-active:
+    patch:
+      tags:
+        - Products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/purchases:
+    get:
+      tags:
+        - Purchases
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: supplierId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: status
+          in: query
+          schema:
+            type: string
+            default: null
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+        - Purchases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePurchaseRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreatePurchaseRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreatePurchaseRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/purchases/{id}:
+    get:
+      tags:
+        - Purchases
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/purchases/{id}/receive:
+    patch:
+      tags:
+        - Purchases
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceivePurchaseRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ReceivePurchaseRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ReceivePurchaseRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/purchases/{id}/cancel:
+    patch:
+      tags:
+        - Purchases
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/reports/dashboard:
+    get:
+      tags:
+        - Reports
+      responses:
+        '200':
+          description: OK
+  /api/reports/sales:
+    get:
+      tags:
+        - Reports
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: OK
+  /api/reports/top-products:
+    get:
+      tags:
+        - Reports
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        '200':
+          description: OK
+  /api/reports/stock-valuation:
+    get:
+      tags:
+        - Reports
+      responses:
+        '200':
+          description: OK
+  /api/reports/customer-debt:
+    get:
+      tags:
+        - Reports
+      responses:
+        '200':
+          description: OK
+  /api/sales:
+    get:
+      tags:
+        - Sales
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+        - name: customerId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: userId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: status
+          in: query
+          schema:
+            type: string
+            default: null
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+        - Sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSaleRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreateSaleRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreateSaleRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/sales/{id}:
+    get:
+      tags:
+        - Sales
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/sales/{id}/cancel:
+    patch:
+      tags:
+        - Sales
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/sales/total:
+    get:
+      tags:
+        - Sales
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: OK
+  /api/stock/movements:
+    get:
+      tags:
+        - Stock
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: productId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            default: null
+        - name: type
+          in: query
+          schema:
+            type: string
+            default: null
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+            default: null
+      responses:
+        '200':
+          description: OK
+  /api/stock/movements/product/{productId}:
+    get:
+      tags:
+        - Stock
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/stock/adjustments:
+    post:
+      tags:
+        - Stock
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualAdjustmentRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ManualAdjustmentRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ManualAdjustmentRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/suppliers:
+    get:
+      tags:
+        - Suppliers
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: search
+          in: query
+          schema:
+            type: string
+            default: null
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+            default: null
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+        - Suppliers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSupplierRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreateSupplierRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreateSupplierRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/suppliers/{id}:
+    get:
+      tags:
+        - Suppliers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+    put:
+      tags:
+        - Suppliers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSupplierRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSupplierRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/UpdateSupplierRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/suppliers/{id}/toggle-active:
+    patch:
+      tags:
+        - Suppliers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /api/users:
+    get:
+      tags:
+        - Users
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+        - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/users/{id}:
+    get:
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+    put:
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/users/{id}/toggle-active:
+    patch:
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CancelCreditPaymentRequest:
+      required:
+        - reason
+      type: object
+      properties:
+        reason:
+          type: string
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+        confirmNewPassword:
+          type: string
+    CloseCashRegisterRequest:
+      type: object
+      properties:
+        closingBalance:
+          type: number
+          format: double
+        closingNotes:
+          type: string
+          nullable: true
+    CreateCategoryRequest:
+      required:
+        - name
+        - description
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+    CreateCreditPaymentRequest:
+      required:
+        - customerId
+        - amount
+        - paymentType
+        - notes
+      type: object
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: double
+        paymentType:
+          $ref: '#/components/schemas/SalePaymentType'
+        notes:
+          type: string
+          nullable: true
+    CreateCustomerRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        creditLimit:
+          type: number
+          format: double
+    CreateInlineProductRequest:
+      required:
+        - name
+        - categoryId
+        - salePrice
+      type: object
+      properties:
+        name:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        salePrice:
+          type: number
+          format: double
+        minStock:
+          type: integer
+          format: int32
+          default: 5
+      nullable: true
+    CreateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        purchasePrice:
+          type: number
+          format: double
+          nullable: true
+        salePrice:
+          type: number
+          format: double
+        initialStock:
+          type: integer
+          format: int32
+          nullable: true
+        minStock:
+          type: integer
+          format: int32
+        categoryId:
+          type: string
+          format: uuid
+        supplierId:
+          type: string
+          format: uuid
+          nullable: true
+    CreatePurchaseItemRequest:
+      required:
+        - productId
+        - newProduct
+        - quantity
+        - unitCost
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+          nullable: true
+        newProduct:
+          $ref: '#/components/schemas/CreateInlineProductRequest'
+        quantity:
+          type: integer
+          format: int32
+        unitCost:
+          type: number
+          format: double
+    CreatePurchaseRequest:
+      required:
+        - supplierId
+        - paymentType
+        - invoiceNumber
+        - items
+      type: object
+      properties:
+        supplierId:
+          type: string
+          format: uuid
+          nullable: true
+        paymentType:
+          $ref: '#/components/schemas/PurchasePaymentType'
+        invoiceNumber:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreatePurchaseItemRequest'
+    CreateSaleRequest:
+      required:
+        - paymentType
+        - customerId
+        - items
+      type: object
+      properties:
+        paymentType:
+          $ref: '#/components/schemas/SalePaymentType'
+        customerId:
+          type: string
+          format: uuid
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleItemRequest'
+    CreateSupplierRequest:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          type: string
+        contactEmail:
+          type: string
+          default: null
+          nullable: true
+        phone:
+          type: string
+          default: null
+          nullable: true
+        address:
+          type: string
+          default: null
+          nullable: true
+    CreditPaymentResponse:
+      required:
+        - id
+        - date
+        - amount
+        - paymentType
+        - notes
+        - isCancelled
+        - cancelledAt
+        - cancellationReason
+        - customerId
+        - customerFullName
+        - userId
+        - userFullName
+        - cashRegisterId
+        - createdAt
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date-time
+        amount:
+          type: number
+          format: double
+        paymentType:
+          $ref: '#/components/schemas/SalePaymentType'
+        notes:
+          type: string
+          nullable: true
+        isCancelled:
+          type: boolean
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancellationReason:
+          type: string
+          nullable: true
+        customerId:
+          type: string
+          format: uuid
+        customerFullName:
+          type: string
+        userId:
+          type: string
+          format: uuid
+        userFullName:
+          type: string
+        cashRegisterId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+    LoginReq:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    ManualAdjustmentRequest:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+        isPositive:
+          type: boolean
+        reason:
+          type: string
+    OpenCashRegisterRequest:
+      type: object
+      properties:
+        openingBalance:
+          type: number
+          format: double
+        openingNotes:
+          type: string
+          nullable: true
+    PagedResultOfCreditPaymentResponse:
+      required:
+        - items
+        - totalCount
+        - page
+        - pageSize
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditPaymentResponse'
+        totalCount:
+          type: integer
+          format: int32
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
+        hasPreviousPage:
+          type: boolean
+        hasNextPage:
+          type: boolean
+    PurchasePaymentType:
+      type: integer
+    ReceivePurchaseItemRequest:
+      required:
+        - productId
+        - receivedQuantity
+        - actualUnitCost
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        receivedQuantity:
+          type: integer
+          format: int32
+        actualUnitCost:
+          type: number
+          format: double
+    ReceivePurchaseRequest:
+      required:
+        - invoiceNumber
+        - items
+      type: object
+      properties:
+        invoiceNumber:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceivePurchaseItemRequest'
+    RegisterReq:
+      type: object
+      properties:
+        name:
+          type: string
+        lastName:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+    SaleItemRequest:
+      required:
+        - productId
+        - quantity
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+    SalePaymentType:
+      type: integer
+    UpdateCategoryRequest:
+      required:
+        - name
+        - description
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+    UpdateCustomerRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        creditLimit:
+          type: number
+          format: double
+    UpdateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        purchasePrice:
+          type: number
+          format: double
+        salePrice:
+          type: number
+          format: double
+        minStock:
+          type: integer
+          format: int32
+        categoryId:
+          type: string
+          format: uuid
+        supplierId:
+          type: string
+          format: uuid
+          nullable: true
+    UpdateSupplierRequest:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          type: string
+        contactEmail:
+          type: string
+          default: null
+          nullable: true
+        phone:
+          type: string
+          default: null
+          nullable: true
+        address:
+          type: string
+          default: null
+          nullable: true
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        lastName:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+    UserRole:
+      type: integer
