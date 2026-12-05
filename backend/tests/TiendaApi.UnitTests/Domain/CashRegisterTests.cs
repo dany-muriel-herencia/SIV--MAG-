@@ -25,10 +25,8 @@ public class CashRegisterTests
             sale.Cancel();
         }
 
-        // Agregar a la colección privada via reflexión
-        var field = typeof(CashRegister).GetField("_sales", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        var salesList = (List<Sale>)field!.GetValue(cashRegister)!;
-        salesList.Add(sale);
+        // Sales es una propiedad pública ICollection<Sale>, no requiere reflexión
+        cashRegister.Sales.Add(sale);
     }
 
     private static void AddCreditPaymentToCashRegister(
@@ -47,13 +45,11 @@ public class CashRegisterTests
 
         if (isCancelled)
         {
-            payment.Cancel("Error en el monto");
+            payment.Cancel("Error en el monto", cashRegister.UserId);
         }
 
-        // Agregar a la colección privada via reflexión
-        var field = typeof(CashRegister).GetField("_creditPayments", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        var paymentsList = (List<CreditPayment>)field!.GetValue(cashRegister)!;
-        paymentsList.Add(payment);
+        // CreditPayments es una propiedad pública ICollection<CreditPayment>
+        cashRegister.CreditPayments.Add(payment);
     }
 
     // ─── Create ───────────────────────────────────────────────────────────────
@@ -64,7 +60,7 @@ public class CashRegisterTests
         // Arrange
         var userId = Guid.NewGuid();
         var openingBalance = 50.00m;
-        var notes = "Turno mañana";
+        var notes = "  Turno mañana  ";
 
         // Act
         var cashRegister = CashRegister.Create(userId, openingBalance, notes);
@@ -145,6 +141,9 @@ public class CashRegisterTests
         // Venta por transferencia (S/ 60.00)
         AddSaleToCashRegister(cashRegister, SalePaymentType.Transferencia, 60.00m);
 
+        // Venta por transferencia cancelada (S/ 15.00 - NO debe sumar)
+        AddSaleToCashRegister(cashRegister, SalePaymentType.Transferencia, 15.00m, status: SaleStatus.Cancelada);
+
         // Abono por transferencia (S/ 20.00)
         AddCreditPaymentToCashRegister(cashRegister, SalePaymentType.Transferencia, 20.00m);
 
@@ -168,6 +167,9 @@ public class CashRegisterTests
 
         // Venta a crédito / fiado (S/ 45.00)
         AddSaleToCashRegister(cashRegister, SalePaymentType.Fiado, 45.00m);
+
+        // Venta a crédito cancelada (S/ 20.00 - NO debe sumar)
+        AddSaleToCashRegister(cashRegister, SalePaymentType.Fiado, 20.00m, status: SaleStatus.Cancelada);
 
         // Act
         var totalCredit = cashRegister.GetTotalCreditIssued();
@@ -194,6 +196,7 @@ public class CashRegisterTests
         cashRegister.ExpectedBalance.Should().Be(150.00m);
         cashRegister.Difference.Should().Be(0.00m);
         cashRegister.HasDifference().Should().BeFalse();
+        cashRegister.HasShortage().Should().BeFalse();
         cashRegister.ClosedAt.Should().NotBeNull();
     }
 
@@ -204,7 +207,7 @@ public class CashRegisterTests
         var cashRegister = CashRegister.Create(Guid.NewGuid(), openingBalance: 100.00m); // Esperado: 100.00
 
         // Act: Falta dinero (Contado: 90.00, Esperado: 100.00 -> Diferencia: -10.00)
-        cashRegister.Close(physicalCashCount: 90.00m, closingNotes: "Faltaron 10 soles por falta de cambio");
+        cashRegister.Close(physicalCashCount: 90.00m, closingNotes: "  Faltaron 10 soles por falta de cambio  ");
 
         // Assert
         cashRegister.IsOpen.Should().BeFalse();
@@ -212,6 +215,22 @@ public class CashRegisterTests
         cashRegister.HasDifference().Should().BeTrue();
         cashRegister.HasShortage().Should().BeTrue();
         cashRegister.ClosingNotes.Should().Be("Faltaron 10 soles por falta de cambio");
+    }
+
+    [Fact]
+    public void Close_WithSurplusAndNotes_ShouldCloseAndRegisterPositiveDifference()
+    {
+        // Arrange
+        var cashRegister = CashRegister.Create(Guid.NewGuid(), openingBalance: 100.00m);
+
+        // Act: Sobra dinero (Contado: 115.00, Esperado: 100.00 -> Diferencia: +15.00)
+        cashRegister.Close(physicalCashCount: 115.00m, closingNotes: "Sobrante por redondeo");
+
+        // Assert
+        cashRegister.IsOpen.Should().BeFalse();
+        cashRegister.Difference.Should().Be(15.00m);
+        cashRegister.HasDifference().Should().BeTrue();
+        cashRegister.HasShortage().Should().BeFalse();
     }
 
     [Fact]

@@ -33,7 +33,10 @@ public class MockUnitOfWork
         Mock.Setup(u => u.Purchases).Returns(Purchases.Object);
         Mock.Setup(u => u.CreditPayments).Returns(CreditPayments.Object);
         Mock.Setup(u => u.SaveChangesAsync()).ReturnsAsync(1);
+        Mock.Setup(u => u.ExecuteTransactionAsync(It.IsAny<Func<Task>>()))
+            .Returns<Func<Task>>(action => action());
     }
 
     public IUnitOfWork Object => Mock.Object;
+    
 }

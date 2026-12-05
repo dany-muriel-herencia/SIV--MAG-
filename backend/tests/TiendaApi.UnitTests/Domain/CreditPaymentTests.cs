@@ -101,7 +101,7 @@ public class CreditPaymentTests
         var reason = " Error de digitación en monto ";
 
         // Act
-        payment.Cancel(reason);
+        payment.Cancel(reason, Guid.NewGuid());
 
         // Assert
         payment.IsCancelled.Should().BeTrue();
@@ -115,10 +115,10 @@ public class CreditPaymentTests
         // Arrange
         var payment = CreditPayment.Create(
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), 30.00m, SalePaymentType.Efectivo);
-        payment.Cancel("Primer motivo");
+        payment.Cancel("Primer motivo", Guid.NewGuid());
 
         // Act
-        var action = () => payment.Cancel("Segundo motivo");
+        var action = () => payment.Cancel("Segundo motivo", Guid.NewGuid());
 
         // Assert
         action.Should().Throw<DomainException>()
@@ -136,7 +136,7 @@ public class CreditPaymentTests
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), 30.00m, SalePaymentType.Efectivo);
 
         // Act
-        var action = () => payment.Cancel(invalidReason!);
+        var action = () => payment.Cancel(invalidReason!, Guid.NewGuid());
 
         // Assert
         action.Should().Throw<DomainException>()

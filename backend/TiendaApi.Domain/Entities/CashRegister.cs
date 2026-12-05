@@ -3,6 +3,7 @@ using TiendaApi.Domain.Enums;
 using TiendaApi.Domain.Exceptions;
 
 namespace TiendaApi.Domain.Entities;
+
 public class CashRegister : BaseEntity
 {
     public DateTime OpenedAt { get; private set; } = DateTime.UtcNow;
@@ -42,7 +43,7 @@ public class CashRegister : BaseEntity
         IsOpen = true;
     }
 
-   
+
     // Calcula el efectivo real que debe existir en el cajón físico.
 
     public decimal GetExpectedCash()
@@ -59,7 +60,6 @@ public class CashRegister : BaseEntity
     }
 
     //Total cobrado por Yape / Plin / Transferencias en este turno.
- 
     public decimal GetTotalDigital()
     {
         decimal digitalFromSales = Sales
@@ -67,7 +67,7 @@ public class CashRegister : BaseEntity
             .Sum(s => s.Total);
 
         decimal digitalFromPayments = CreditPayments
-            .Where(p => p.PaymentType == SalePaymentType.Transferencia)
+            .Where(p => p.PaymentType == SalePaymentType.Transferencia && !p.IsCancelled)
             .Sum(p => p.Amount);
 
         return digitalFromSales + digitalFromPayments;

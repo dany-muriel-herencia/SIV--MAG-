@@ -18,6 +18,12 @@ public class CreditPaymentServiceTests
     public CreditPaymentServiceTests()
     {
         _mockUow = new MockUnitOfWork();
+
+        // Configurar ExecuteTransactionAsync para que ejecute el delegado recibido
+        _mockUow.Mock
+            .Setup(u => u.ExecuteTransactionAsync(It.IsAny<Func<Task>>()))
+            .Returns<Func<Task>>(action => action());
+
         _creditPaymentService = new CreditPaymentService(_mockUow.Object);
     }
 
@@ -99,15 +105,14 @@ public class CreditPaymentServiceTests
         result.Amount.Should().Be(20.00m);
         customer.CurrentDebt.Should().Be(30.00m); // 50.00 - 20.00
 
-        _mockUow.Mock.Verify(u => u.BeginTransactionAsync(), Times.Once);
-        _mockUow.Mock.Verify(u => u.CommitTransactionAsync(), Times.Once);
+        _mockUow.Mock.Verify(u => u.ExecuteTransactionAsync(It.IsAny<Func<Task>>()), Times.Once);
         _mockUow.CreditPayments.Verify(r => r.AddAsync(It.IsAny<CreditPayment>()), Times.Once);
         _mockUow.Customers.Verify(r => r.Update(customer), Times.Once);
         _mockUow.Mock.Verify(u => u.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
-    public async Task ProcessPaymentAsync_WhenNoOpenCashRegister_ShouldThrowAndRollback()
+    public async Task ProcessPaymentAsync_WhenNoOpenCashRegister_ShouldThrowDomainException()
     {
         // Arrange
         var userId = Guid.NewGuid();
@@ -129,11 +134,11 @@ public class CreditPaymentServiceTests
         await action.Should().ThrowAsync<DomainException>()
             .WithMessage("*turno de caja abierto*");
 
-        _mockUow.Mock.Verify(u => u.RollbackTransactionAsync(), Times.Once);
+        _mockUow.Mock.Verify(u => u.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
-    public async Task ProcessPaymentAsync_WhenCustomerNotFound_ShouldThrowAndRollback()
+    public async Task ProcessPaymentAsync_WhenCustomerNotFound_ShouldThrowNotFoundException()
     {
         // Arrange
         var userId = Guid.NewGuid();
@@ -162,11 +167,11 @@ public class CreditPaymentServiceTests
         await action.Should().ThrowAsync<NotFoundException>()
             .WithMessage("*Cliente*");
 
-        _mockUow.Mock.Verify(u => u.RollbackTransactionAsync(), Times.Once);
+        _mockUow.Mock.Verify(u => u.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
-    public async Task ProcessPaymentAsync_WhenAmountExceedsDebt_ShouldThrowAndRollback()
+    public async Task ProcessPaymentAsync_WhenAmountExceedsDebt_ShouldThrowDomainException()
     {
         // Arrange
         var userId = Guid.NewGuid();
@@ -195,7 +200,7 @@ public class CreditPaymentServiceTests
         await action.Should().ThrowAsync<DomainException>()
             .WithMessage("*supera la deuda actual*");
 
-        _mockUow.Mock.Verify(u => u.RollbackTransactionAsync(), Times.Once);
+        _mockUow.Mock.Verify(u => u.SaveChangesAsync(), Times.Never);
     }
 
     // ─── CancelPaymentAsync ───────────────────────────────────────────────────
@@ -229,15 +234,14 @@ public class CreditPaymentServiceTests
         payment.CancellationReason.Should().Be("Error en el monto ingresado");
         customer.CurrentDebt.Should().Be(50.00m); // Restaura deuda: 30 + 20
 
-        _mockUow.Mock.Verify(u => u.BeginTransactionAsync(), Times.Once);
-        _mockUow.Mock.Verify(u => u.CommitTransactionAsync(), Times.Once);
+        _mockUow.Mock.Verify(u => u.ExecuteTransactionAsync(It.IsAny<Func<Task>>()), Times.Once);
         _mockUow.CreditPayments.Verify(r => r.Update(payment), Times.Once);
         _mockUow.Customers.Verify(r => r.Update(customer), Times.Once);
         _mockUow.Mock.Verify(u => u.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
-    public async Task CancelPaymentAsync_WhenPaymentNotFound_ShouldThrowAndRollback()
+    public async Task CancelPaymentAsync_WhenPaymentNotFound_ShouldThrowNotFoundException()
     {
         // Arrange
         var paymentId = Guid.NewGuid();
@@ -254,7 +258,7 @@ public class CreditPaymentServiceTests
         await action.Should().ThrowAsync<NotFoundException>()
             .WithMessage("*Abono*");
 
-        _mockUow.Mock.Verify(u => u.RollbackTransactionAsync(), Times.Once);
+        _mockUow.Mock.Verify(u => u.SaveChangesAsync(), Times.Never);
     }
 
     // ─── GetByIdAsync & GetPagedAsync ─────────────────────────────────────────
