@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using TiendaApi.Domain.Entities;
 using TiendaApi.Domain.Enums;
 using TiendaApi.Domain.Exceptions;
@@ -7,7 +7,6 @@ namespace TiendaApi.UnitTests.Domain;
 
 public class CashRegisterTests
 {
-    // ─── Helpers ─────────────────────────────────────────────────────────────
 
     private static void AddSaleToCashRegister(
         CashRegister cashRegister,

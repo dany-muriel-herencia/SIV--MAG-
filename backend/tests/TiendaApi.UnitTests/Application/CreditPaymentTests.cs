@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using Moq;
 using TiendaApi.Application.Features.CreditPayments;
 using TiendaApi.Application.Features.CreditPayments.Request;

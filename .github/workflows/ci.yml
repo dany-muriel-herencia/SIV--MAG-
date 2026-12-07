@@ -1,0 +1,103 @@
+# Nombre visible del workflow en la pestaña Actions de GitHub.
+name: SIV MAG - Continuous Integration
+
+# Eventos que disparan automáticamente las validaciones del pipeline.
+on:
+  # Ejecutar validaciones al abrir o actualizar un Pull Request hacia main.
+  pull_request:
+    # Restringir la ejecución de PR únicamente hacia la rama principal.
+    branches: [main]
+  # Ejecutar validaciones cuando se integre un commit en main.
+  push:
+    # Restringir el disparador push a la rama principal.
+    branches: [main]
+  # Permitir ejecutar el workflow manualmente desde la interfaz de GitHub.
+  workflow_dispatch:
+
+# Establecer permisos mínimos predeterminados (principio de mínimo privilegio).
+permissions:
+  # Conceder únicamente permiso de lectura sobre el código del repositorio.
+  contents: read
+
+# Definir los trabajos (jobs) que componen el pipeline de CI.
+jobs:
+  # Trabajo 1: Validación estática del contrato OpenAPI.
+  validate-openapi:
+    # Ejecutar en una máquina virtual Ubuntu hospedada por GitHub.
+    runs-on: ubuntu-latest
+    # Secuencia ordenada de pasos.
+    steps:
+      # Descargar el commit exacto que activó el workflow.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Configurar Node.js 24 para ejecutar Redocly CLI.
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Primer Quality Gate: validar sintaxis y reglas del contrato OpenAPI.
+      - name: Validate OpenAPI contract
+        run: npx --yes @redocly/cli lint docs/openapi.yaml
+
+  # Trabajo 2: Compilación y pruebas unitarias del Backend (.NET 9).
+  backend-ci:
+    # Ejecutar en runner Ubuntu hospedado por GitHub.
+    runs-on: ubuntu-latest
+    steps:
+      # Descargar el código fuente del repositorio.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Instalar el SDK de .NET 9.0 requerido por TiendaApi.
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          # Seleccionar la rama de versión 9.0.x.
+          dotnet-version: 9.0.x
+
+      # Restaurar paquetes NuGet de la solución backend.
+      - name: Restore NuGet dependencies
+        run: dotnet restore backend/TiendaApi.sln
+
+      # Compilar toda la solución en modo Release sin volver a restaurar.
+      - name: Build .NET solution
+        run: dotnet build backend/TiendaApi.sln --configuration Release --no-restore
+
+      # Segundo Quality Gate: ejecutar las 160 pruebas unitarias (xUnit + FluentAssertions).
+      - name: Run unit tests
+        run: dotnet test backend/TiendaApi.sln --configuration Release --no-build --verbosity normal
+
+  # Trabajo 3: Instalación reproducible y compilación del Frontend (Angular + pnpm).
+  frontend-ci:
+    # Ejecutar en runner Ubuntu hospedado por GitHub.
+    runs-on: ubuntu-latest
+    steps:
+      # Descargar el código fuente del repositorio.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Instalar pnpm para gestionar dependencias sin duplicar almacenamiento.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          # Usar la versión 10 de pnpm.
+          version: 10
+
+      # Configurar Node.js 24 con caché integrada para pnpm.
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          # Activar caché de paquetes vinculada al lockfile de frontend.
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      # Instalar exactamente las dependencias fijadas en pnpm-lock.yaml.
+      - name: Install locked dependencies
+        run: pnpm --dir frontend install --frozen-lockfile
+
+      # Tercer Quality Gate: verificar que el bundle de producción Angular compila.
+      - name: Build Angular application
+        run: pnpm --dir frontend build
