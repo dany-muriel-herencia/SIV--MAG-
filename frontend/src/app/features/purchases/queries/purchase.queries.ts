@@ -52,8 +52,10 @@ export function useReceivePurchaseMutation(id: Signal<string>) {
   return injectMutation(() => ({
     mutationFn: (payload: ReceivePurchaseRequest) => firstValueFrom(purchaseService.receive(id(), payload)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['purchases', id] });
+      queryClient.invalidateQueries({ queryKey: ['purchases'] });
+      queryClient.invalidateQueries({ queryKey: ['purchases', id()] });
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
     },
   }));
 }
@@ -65,7 +67,7 @@ export function useCancelPurchaseMutation(id: Signal<string>) {
   return injectMutation(() => ({
     mutationFn: () => firstValueFrom(purchaseService.cancel(id())),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['purchases', id] });
+      queryClient.invalidateQueries({ queryKey: ['purchases', id()] });
     },
   }));
 }

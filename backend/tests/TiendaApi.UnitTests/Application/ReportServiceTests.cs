@@ -82,13 +82,13 @@ public class ReportServiceTests
         sale2.AddDetails([(Guid.NewGuid(), 1, 20.00m)]);
 
         _mockUow.Sales
-            .Setup(r => r.GetPagedAsync(
-                It.IsAny<int>(), It.IsAny<int>(),
-                from, to,
-                It.IsAny<Guid?>(), It.IsAny<Guid?>(),
-                It.IsAny<Guid?>(), It.IsAny<SaleStatus?>()))
-            .ReturnsAsync(new PagedResult<Sale>(
-                [sale1, sale2], 2, 1, int.MaxValue));
+             .Setup(r => r.GetPagedAsync(
+                 It.IsAny<int>(), It.IsAny<int>(),
+                 It.IsAny<DateTime?>(), It.IsAny<DateTime?>(),
+                 It.IsAny<Guid?>(), It.IsAny<Guid?>(),
+                 It.IsAny<Guid?>(), It.IsAny<SaleStatus?>()))
+             .ReturnsAsync(new PagedResult<Sale>(
+                 [sale1, sale2], 2, 1, int.MaxValue));
 
         // Act
         var result = await _reportService.GetSalesSummaryAsync(from, to);

@@ -59,12 +59,12 @@ public class PurchaseServiceTests
     }
 
     private static CreatePurchaseRequest CreateRequest(
-        Guid? supplierId = null,
-        Guid? productId = null,
-        CreateInlineProductRequest? newProduct = null,
-        string invoiceNumber = "",
-        int quantity = 5,
-        decimal unitCost = 10.00m)
+         Guid? supplierId = null,
+         Guid? productId = null,
+         CreateInlineProductRequest? newProduct = null,
+         string invoiceNumber = "",
+         int quantity = 5,
+         decimal unitCost = 10.00m)
     {
         return new CreatePurchaseRequest
         (
@@ -75,10 +75,10 @@ public class PurchaseServiceTests
             [
                 new CreatePurchaseItemRequest
                 (
-                    productId,
-                    newProduct,
-                    quantity,
-                    unitCost
+                    ProductId: productId,
+                    NewProduct: newProduct,
+                    Quantity: quantity,
+                    UnitCost: unitCost
                 )
             ]
         );

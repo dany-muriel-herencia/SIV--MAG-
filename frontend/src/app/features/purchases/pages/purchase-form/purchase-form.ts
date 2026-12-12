@@ -23,7 +23,7 @@ import { Product } from '../../../products/models/product.model';
     PurchaseCartTableComponent,
     SelectorComponent,
     CreateProductModalComponent,
-    AutocompleteInputComponent
+    AutocompleteInputComponent,
   ],
   providers: [PurchaseCartService],
   templateUrl: './purchase-form.html',
@@ -58,7 +58,11 @@ export class PurchaseForm {
   // 2. TanStack Queries & Mutations
   private readonly productSearch = useProductSearchQuery(this.productQuery);
   private readonly createPurchaseMutation = useCreatePurchaseMutation();
-  private readonly allSuppliersQuery = useSuppliersQuery({ page: 1, pageSize: 100, isActive: true });
+  private readonly allSuppliersQuery = useSuppliersQuery({
+    page: 1,
+    pageSize: 100,
+    isActive: true,
+  });
 
   // Signals derivados para la UI
   protected readonly productResults = computed(() => this.productSearch.data() ?? []);
@@ -130,11 +134,15 @@ export class PurchaseForm {
   protected onSubmit(): void {
     if (!this.isFormValid()) return;
 
+    const rawPayment = this.paymentType() as any;
+    const paymentValue =
+      typeof rawPayment === 'object' && rawPayment !== null ? rawPayment.value : rawPayment;
     const invoice = this.invoiceNumber()?.trim();
+
     const payload: CreatePurchaseRequest = {
-      paymentType: this.paymentType()!,
+      paymentType: paymentValue,
       supplierId: this.selectedSupplier()!.id,
-      ...(invoice ? { invoiceNumber: invoice } : {}),
+      invoiceNumber: invoice || undefined,
       items: this.cart().map((item) => ({
         productId: item.product.id,
         quantity: item.quantity,
@@ -142,10 +150,14 @@ export class PurchaseForm {
       })),
     };
 
+
     this.createPurchaseMutation.mutate(payload, {
       onSuccess: () => {
         this.cartService.clear();
         this.goBack();
+      },
+      onError: (err: any) => {
+        console.error('Detalle validación backend:', err?.rawError?.errors ?? err);
       },
     });
   }

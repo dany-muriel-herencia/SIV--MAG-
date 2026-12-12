@@ -57,16 +57,16 @@ export interface CreateInlineProductRequest {
 }
 
 export interface CreatePurchaseItemRequest {
-  productId?: string;
-  newProduct?: CreateInlineProductRequest;
+  productId?: string | null;
+  newProduct?: CreateInlineProductRequest | null;
   quantity: number;
   unitCost: number;
 }
 
 export interface CreatePurchaseRequest {
-  supplierId?: string;
+  supplierId?: string | null;
   paymentType: PurchasePayment;
-  invoiceNumber?: string;
+  invoiceNumber?: string | null;
   items: CreatePurchaseItemRequest[];
 }
 
