@@ -5,20 +5,20 @@ namespace TiendaApi.Application.Features.Purchases.Request;
 public record CreatePurchaseRequest(
     Guid? SupplierId,
     PurchasePaymentType PaymentType,
-    string? InvoiceNumber,
-    List<CreatePurchaseItemRequest> Items
+    List<CreatePurchaseItemRequest> Items,
+    string? InvoiceNumber = null
 );
 
 public record CreatePurchaseItemRequest(
     Guid? ProductId,
-    CreateInlineProductRequest? NewProduct,
     int Quantity,
-    decimal UnitCost
+    decimal UnitCost,
+    CreateInlineProductRequest? NewProduct = null
 );
 
 public record CreateInlineProductRequest(
     string Name,
     Guid CategoryId,
     decimal SalePrice,
-    int MinStock = 5 // Mantiene el valor por defecto
+    int MinStock
 );

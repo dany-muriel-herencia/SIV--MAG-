@@ -48,9 +48,12 @@ export class PurchaseDetail {
 
   // Handlers
   handleReceive(request: ReceivePurchaseRequest): void {
-    this.receiveMutation.mutate(request);
-    this.showReceiveModal.set(false);
-  }
+  this.receiveMutation.mutate(request, {
+    onSuccess: () => {
+      this.showReceiveModal.set(false);
+    },
+  });
+}
 
   handleCancel(): void {
     this.cancelMutation.mutate();

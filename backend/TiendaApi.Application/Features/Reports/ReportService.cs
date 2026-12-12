@@ -12,8 +12,13 @@ public class ReportService(IUnitOfWork _uow) : IReportService
 
     public async Task<DashboardDto> GetDashboardAsync()
     {
-        var today = DateTime.UtcNow.Date;
-        var tomorrow = today.AddDays(1);
+        var peruOffset = TimeSpan.FromHours(-5);
+        var todayPeru = DateTime.SpecifyKind(
+            DateTimeOffset.UtcNow.ToOffset(peruOffset).Date,
+            DateTimeKind.Unspecified);
+
+        var today = new DateTimeOffset(todayPeru, peruOffset).UtcDateTime;
+        var tomorrow = new DateTimeOffset(todayPeru.AddDays(1).AddTicks(-1), peruOffset).UtcDateTime;
 
         // Ejecución secuencial de consultas
         var todaySales = await _uow.Sales.GetPagedAsync(
@@ -49,11 +54,12 @@ public class ReportService(IUnitOfWork _uow) : IReportService
     public async Task<SalesSummaryDto> GetSalesSummaryAsync(
         DateTime from, DateTime to)
     {
+        var (fromUtc, toUtc) = NormalizeDateRange(from, to);
         var result = await _uow.Sales.GetPagedAsync(
             page: 1,
             pageSize: int.MaxValue,
-            from: from,
-            to: to);
+            from: fromUtc,
+            to: toUtc);
 
         var allSales = result.Items.ToList();
 
@@ -78,8 +84,8 @@ public class ReportService(IUnitOfWork _uow) : IReportService
 
         return new SalesSummaryDto
         {
-            From = from,
-            To = to,
+            From = fromUtc,
+            To = toUtc,
             TotalSales = totalCount,
             CancelledSales = allSales.Count - totalCount,
             TotalRevenue = totalRevenue,
@@ -107,15 +113,17 @@ public class ReportService(IUnitOfWork _uow) : IReportService
     public async Task<IReadOnlyCollection<TopProductDto>> GetTopProductsAsync(
     DateTime from, DateTime to, int limit = 10)
     {
+        var (fromUtc, toUtc) = NormalizeDateRange(from, to);
+
         // Una sola query con todos los detalles
         var sales = await _uow.Sales
-            .GetWithDetailsByDateRangeAsync(from, to);
+            .GetWithDetailsByDateRangeAsync(fromUtc, toUtc);
 
         var topProducts = sales
             .SelectMany(s => s.Details)
             .GroupBy(d => d.ProductId)
             .Select(g => new TopProductDto
-            {
+            {   
                 ProductId = g.Key,
                 ProductName = g.First().Product?.Name ?? string.Empty,
                 ProductSKU = g.First().Product?.SKU ?? string.Empty,
@@ -217,4 +225,22 @@ public class ReportService(IUnitOfWork _uow) : IReportService
             Items = items
         };
     }
-}
+    private static (DateTime FromUtc, DateTime ToUtc) NormalizeDateRange(DateTime from, DateTime to)
+    {
+        var peruOffset = TimeSpan.FromHours(-5);
+        var todayPeru = DateTimeOffset.UtcNow.ToOffset(peruOffset).Date;
+
+        var startLocal = DateTime.SpecifyKind(
+            from == DateTime.MinValue ? todayPeru.AddDays(-30) : from.Date,
+            DateTimeKind.Unspecified);
+
+        var endLocal = DateTime.SpecifyKind(
+            to == DateTime.MinValue ? todayPeru : to.Date,
+            DateTimeKind.Unspecified);
+
+        var fromUtc = new DateTimeOffset(startLocal, peruOffset).UtcDateTime;
+        var toUtc = new DateTimeOffset(endLocal.AddDays(1).AddTicks(-1), peruOffset).UtcDateTime;
+
+        return (fromUtc, toUtc);
+    }
+}   

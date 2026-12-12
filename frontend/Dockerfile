@@ -16,6 +16,9 @@ RUN pnpm run build
 # --- STAGE 2: RUNTIME ---
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
+# Copiar configuración personalizada de Nginx (SPA fallback + proxy reverso /api)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 # Copiar artefactos compilados de Angular
 COPY --from=build /app/dist/*/browser /usr/share/nginx/html
 
