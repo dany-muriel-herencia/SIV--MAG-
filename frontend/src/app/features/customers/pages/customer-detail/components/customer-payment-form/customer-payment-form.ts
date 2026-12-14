@@ -41,8 +41,8 @@ export class CustomerPaymentForm {
 
     const customerId = this.customerId();
     const amount = Number(this.paymentAmount());
+    const paymentType = Number(this.paymentType()) as SalePaymentType
     const notes = this.paymentNotes().trim() || undefined;
-    const paymentType = this.paymentType();
 
     this.submitPayment.emit({ customerId, amount, paymentType, notes });
   }
