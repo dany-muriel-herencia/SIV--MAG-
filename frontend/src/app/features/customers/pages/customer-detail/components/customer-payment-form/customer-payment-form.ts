@@ -21,7 +21,6 @@ export class CustomerPaymentForm {
   readonly submitPayment = output<CreateCreditPaymentRequest>();
 
   paymentAmount = signal<number | null>(null);
-  paymentType = signal<SalePaymentType>(SalePaymentType.Efectivo);
   paymentNotes = signal<string>('');
 
   readonly paymentOptions: PaymentOption[] = [
@@ -29,6 +28,7 @@ export class CustomerPaymentForm {
     { value: SalePaymentType.Tarjeta, label: 'Tarjeta' },
     { value: SalePaymentType.Transferencia, label: 'Transferencia' }
   ];
+  paymentType = signal<PaymentOption>(this.paymentOptions[0]);
 
   isPaymentFormValid = computed(() => {
     const amount = Number(this.paymentAmount() ?? 0);
@@ -42,7 +42,7 @@ export class CustomerPaymentForm {
     const customerId = this.customerId();
     const amount = Number(this.paymentAmount());
     const notes = this.paymentNotes().trim() || undefined;
-    const paymentType = this.paymentType();
+    const paymentType = this.paymentType().value;
 
     this.submitPayment.emit({ customerId, amount, paymentType, notes });
   }
